@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}{{ 'Match a job' if matcher_mode else 'Analyze a resume' }}{% endblock %}
+{% block heading %}{{ 'Job matcher' if matcher_mode else 'Resume analyzer' }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div><h1>{{ "Match your resume to a job" if matcher_mode else "Analyze a resume" }}</h1><p class="muted">Upload a PDF or DOCX and add the target job description. The analysis is saved to <a href="{{ url_for('analyzer.history') }}">Saved resumes</a> so you can reopen it anytime.</p></div>
+  <a class="btn btn-outline" href="{{ url_for('analyzer.history') }}">{{ icon('folder', 16) }}<span>Saved resumes</span></a>
+</section>
+<form class="card form-card" method="post" action="{{ url_for('analyzer.analyze') }}" enctype="multipart/form-data" data-loading novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="resume">Resume file</label>
+    <label class="dropzone" for="resume" data-dropzone>
+      <span class="dz-icon">{{ icon('upload', 26) }}</span>
+      <strong data-dz-title>Choose a file or drop it here</strong>
+      <small>PDF or DOCX, up to 10 MB</small>
+      <input id="resume" name="resume" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+    </label>
+  </div>
+  <div class="two-col">
+    <div class="field"><label for="title">Name this resume <span class="muted">(optional)</span></label>
+      <input id="title" name="title" maxlength="200" value="{{ form.title or '' }}" placeholder="Defaults to the file name"></div>
+    <div class="field"><label for="target_role">Target job role <span class="muted">(optional)</span></label>
+      <input id="target_role" name="target_role" maxlength="200" value="{{ form.target_role or '' }}" placeholder="e.g. Backend Developer"></div>
+  </div>
+  <div class="field">
+    <label for="job_description">Job description <span class="muted">(optional)</span></label>
+    <textarea id="job_description" name="job_description" rows="7" maxlength="20000" placeholder="Paste the job posting to see matched and missing skills">{{ form.job_description or '' }}</textarea>
+    <p class="hint">Without a job description you still get an ATS-readiness review. Add one to get a job match.</p>
+  </div>
+  <div class="form-foot">
+    <p class="hint">Your file is stored privately in your account until you delete it. Analysis here uses keyword rules; no AI is used yet, and your resume isn't sent anywhere.</p>
+    <button class="btn btn-primary" type="submit"><span class="btn-label">Analyze and save</span><span class="spinner" aria-hidden="true"></span></button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>{% endblock %}

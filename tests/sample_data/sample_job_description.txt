@@ -1,0 +1,1 @@
+Backend Developer. We are looking for a developer with Python and Flask experience to build REST APIs. You will work with PostgreSQL, Docker and AWS, write unit tests and deploy with CI/CD. Kubernetes knowledge is a plus. Bachelor degree in Computer Science required. Strong communication skills.

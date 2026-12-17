@@ -1,0 +1,10 @@
+.env
+instance/*
+!instance/.gitkeep
+uploads/*
+!uploads/.gitkeep
+generated_resumes/*
+!generated_resumes/.gitkeep
+__pycache__/
+*.pyc
+.venv/

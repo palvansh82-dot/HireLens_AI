@@ -1,0 +1,45 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import icon, field_error %}
+{% block title %}Create account{% endblock %}
+{% block form %}
+<h1>Create your account</h1>
+<p class="auth-sub">Free to start. Choose how you'll use HireLens.</p>
+<form method="post" data-loading novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <fieldset class="role-pick">
+    <legend class="sr-only">Account type</legend>
+    <label class="role-card"><input type="radio" name="role" value="student" {% if data.role != 'recruiter' %}checked{% endif %}>
+      <span><strong>Student or job seeker</strong><small>Build, analyze and improve resumes</small></span></label>
+    <label class="role-card"><input type="radio" name="role" value="recruiter" {% if data.role == 'recruiter' %}checked{% endif %}>
+      <span><strong>Recruiter</strong><small>Screen and compare candidates</small></span></label>
+    {{ field_error(errors, 'role') }}
+  </fieldset>
+  <div class="field {% if errors.name %}has-error{% endif %}">
+    <label for="name">Full name</label>
+    <input id="name" name="name" value="{{ data.name }}" autocomplete="name" required>
+    {{ field_error(errors, 'name') }}
+  </div>
+  <div class="field {% if errors.email %}has-error{% endif %}">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ data.email }}" autocomplete="email" required>
+    {{ field_error(errors, 'email') }}
+  </div>
+  <div class="field {% if errors.password %}has-error{% endif %}">
+    <label for="password">Password</label>
+    <div class="input-wrap">
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <button type="button" class="input-btn" data-toggle-password="password" aria-label="Show password">{{ icon('eye', 18) }}</button>
+    </div>
+    <div class="meter" data-strength-for="password"><i></i><i></i><i></i><i></i></div>
+    <p class="hint">At least 8 characters, with a letter and a number.</p>
+    {{ field_error(errors, 'password') }}
+  </div>
+  <div class="field {% if errors.confirm_password %}has-error{% endif %}">
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+    {{ field_error(errors, 'confirm_password') }}
+  </div>
+  <button class="btn btn-primary btn-block" type="submit"><span class="btn-label">Create account</span><span class="spinner" aria-hidden="true"></span></button>
+</form>
+<p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

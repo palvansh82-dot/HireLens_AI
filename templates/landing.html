@@ -1,0 +1,145 @@
+{% from '_macros.html' import icon, logo %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="Build, analyze and tailor resumes, or screen candidates, with clear and explainable results.">
+  <title>{{ app_name }} · {{ tagline }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%232F5CF8' stroke-width='3.2'/%3E%3Cline x1='21' y1='21' x2='28' y2='28' stroke='%23FFCD7D' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body class="lp">
+  <header class="lp-nav">
+    <a class="brand" href="{{ url_for('auth.home') }}">{{ logo(30) }}<span>HireLens <b>AI</b></span></a>
+    <nav class="lp-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#basics">Resume basics</a>
+    </nav>
+    <div class="lp-auth">
+      <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Free account</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="lp-hero">
+      <div class="lp-hero-copy">
+        <h1>Your career deserves a smarter lens.</h1>
+        <p class="lp-lead">Write a resume that reads well to people and software. See how it matches a job before you apply, then tighten it with AI suggestions that you approve line by line.</p>
+        <div class="lp-cta">
+          <a class="btn btn-lg btn-purple" href="{{ url_for('auth.register') }}">Import your resume</a>
+          <a class="btn btn-lg btn-primary" href="{{ url_for('auth.register') }}">Create my resume</a>
+        </div>
+        <p class="lp-small">Free account. PDF and DOCX supported.</p>
+
+        <aside class="lp-ai-card">
+          <div class="lp-ai-title">{{ icon('sparkles', 20) }}<h2>AI helps. You stay in charge.</h2></div>
+          <p>Draft a summary, sharpen a bullet, or fix grammar. Suggestions never invent jobs, projects or numbers, and nothing is saved until you accept it.</p>
+          <a class="pill" href="#how">See how it works <span aria-hidden="true">↓</span></a>
+        </aside>
+      </div>
+
+      <div class="lp-hero-art" aria-hidden="true">
+        <div class="lp-paper">
+          <span class="lp-example">Example layout</span>
+          <div class="lp-p-head"><i class="lp-p-avatar"></i><div><b class="lp-p-name">Your Name</b><i class="lp-sk w70"></i><i class="lp-sk w50"></i></div></div>
+          <div class="lp-p-sec"><span>Summary</span><div><i class="lp-sk w95"></i><i class="lp-sk w90"></i><i class="lp-sk w60"></i></div></div>
+          <div class="lp-p-sec"><span>Experience</span><div><i class="lp-sk w80"></i><i class="lp-sk w95 kw" style="--i:1"></i><i class="lp-sk w85"></i><i class="lp-sk w90 kw" style="--i:2"></i><i class="lp-sk w55"></i></div></div>
+          <div class="lp-p-sec"><span>Skills</span><div><i class="lp-sk w75 kw" style="--i:3"></i><i class="lp-sk w45"></i></div></div>
+          <div class="lp-p-sec"><span>Education</span><div><i class="lp-sk w65"></i><i class="lp-sk w40"></i></div></div>
+          <i class="lp-scan"></i>
+        </div>
+        <div class="lp-chip lp-chip-a">{{ icon('check-circle', 18) }}<span>Keywords from the job found</span></div>
+        <div class="lp-chip lp-chip-b">{{ icon('scan', 18) }}<span>Layout is ATS-friendly</span></div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="features">
+      <div class="lp-head"><h2>Everything between "draft" and "applied"</h2><p>One workspace for job seekers and one for the people hiring them.</p></div>
+      <div class="lp-grid">
+        <article class="lp-feature"><span class="lp-ico">{{ icon('edit', 20) }}</span><h3>Resume builder</h3><p>Start from scratch or import a PDF or DOCX. Twelve original layouts, a live content preview, then download as PDF or Word.</p></article>
+        <article class="lp-feature"><span class="lp-ico p">{{ icon('scan', 20) }}</span><h3>Resume analyzer</h3><p>An estimated ATS compatibility score, matched and missing skills, and plain-language fixes. Works without AI, better with it.</p></article>
+        <article class="lp-feature"><span class="lp-ico">{{ icon('target', 20) }}</span><h3>Job matcher</h3><p>Paste a job description and see which required skills your resume covers and which it doesn't.</p></article>
+        <article class="lp-feature"><span class="lp-ico p">{{ icon('folder', 20) }}</span><h3>Saved resume library</h3><p>Reopen previous analyses, review extracted content, download originals and remove files from your account.</p></article>
+        <article class="lp-feature"><span class="lp-ico">{{ icon('file-up', 20) }}</span><h3>Resume import</h3><p>Import an existing PDF or DOCX, review the extracted fields and continue editing in Resume Studio.</p></article>
+        <article class="lp-feature"><span class="lp-ico p">{{ icon('file-down', 20) }}</span><h3>PDF and Word export</h3><p>Save your completed resume as a PDF or an editable Word document.</p></article>
+      </div>
+    </section>
+
+    <section class="lp-section lp-tint" id="how">
+      <div class="lp-head"><h2>How it works</h2></div>
+      <ol class="lp-steps">
+        <li><span class="lp-step-n">1</span><h3>Bring your resume</h3><p>Upload an existing file and review what we extracted, or fill in a guided form.</p></li>
+        <li><span class="lp-step-n">2</span><h3>Check it against a job</h3><p>Add a job description to see matched and missing keywords, and a clear list of what to improve.</p></li>
+        <li><span class="lp-step-n">3</span><h3>Accept what helps</h3><p>Review each AI suggestion beside your original wording. Keep it or reject it.</p></li>
+        <li><span class="lp-step-n">4</span><h3>Download and apply</h3><p>Export a clean PDF, an ATS-friendly PDF, or a Word file.</p></li>
+      </ol>
+    </section>
+
+    <section class="lp-section" id="basics">
+      <div class="lp-head"><h2>What a strong resume gets right</h2><p>The checks HireLens runs are built on these habits.</p></div>
+      <div class="lp-grid lp-grid-4">
+        <article class="lp-basic"><h3>A simple, scannable layout</h3><p>Standard headings, readable fonts and steady spacing help both people and parsing software.</p></article>
+        <article class="lp-basic"><h3>Results, not duties</h3><p>Start bullets with an action verb and say what changed because of your work. Only use numbers you can stand behind.</p></article>
+        <article class="lp-basic"><h3>Tailored to the role</h3><p>Reuse the real terms from the job description where they honestly describe your experience.</p></article>
+        <article class="lp-basic"><h3>Checked and exported as PDF</h3><p>Proofread, then send a PDF so the layout stays the same on every device.</p></article>
+      </div>
+    </section>
+
+    <section class="lp-section lp-tint" id="privacy">
+      <div class="lp-split">
+        <div>
+          <h2>Your documents stay under your control</h2>
+          <p>Uploaded resumes and saved resume drafts are associated with your account. You can reopen, download or delete your saved items from your workspace.</p>
+          <p>Resume analysis uses transparent keyword and structure checks. Scores are estimates, not a guarantee of how a specific applicant tracking system will rank a resume.</p>
+        </div>
+        <div class="lp-note">
+          <h3>AI suggestions are optional</h3>
+          <p>When you configure your Gemini API key, you can request wording improvements. Review every suggestion and keep your original facts accurate.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-final">
+      <h2>Start with the resume you have.</h2>
+      <div class="lp-cta lp-cta-center">
+        <a class="btn btn-lg btn-light" href="{{ url_for('auth.register') }}">Create free account</a>
+        <a class="btn btn-lg btn-ghost-light" href="{{ url_for('auth.login') }}">I already have one</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-foot">
+    <a class="brand" href="{{ url_for('auth.home') }}">{{ logo(24) }}<span>HireLens <b>AI</b></span></a>
+    <p>{{ tagline }}</p>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast toast-{{ category }}" role="status"><span class="toast-icon">{{ icon({'success':'check-circle','error':'alert-circle'}.get(category,'info'), 18) }}</span><p>{{ message }}</p><button type="button" class="toast-close" aria-label="Dismiss">{{ icon('x', 14) }}</button></div>
+    {% endfor %}
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script>
+    /* Reveal-on-scroll for sections below the hero (one gentle fade each) */
+    (function () {
+      if (HL.reduce || !('IntersectionObserver' in window)) return;
+      var els = document.querySelectorAll('.lp-feature, .lp-basic, .lp-steps li, .lp-split > *');
+      els.forEach(function (el) { el.classList.add('pre'); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var siblings = Array.prototype.indexOf.call(e.target.parentNode.children, e.target);
+          e.target.style.transitionDelay = (siblings % 4) * 70 + 'ms';
+          e.target.classList.remove('pre'); io.unobserve(e.target);
+        });
+      }, { threshold: .15 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

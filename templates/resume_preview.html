@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }}{% endblock %}
+{% block heading %}Resume preview{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/resume_builder.css') }}"><style>.resume-sheet{--resume-accent:{{ template.color }}}</style>{% endblock %}
+{% block content %}
+<div class="preview-toolbar"><div><span class="eyebrow">SAVED RESUME</span><h1>{{ resume.title }}</h1><p>Preview your document before exporting.</p></div><div class="preview-actions"><a class="btn btn-outline" href="{{ url_for('resume_builder.edit', resume_id=resume.id) }}">Edit resume</a><a class="btn btn-primary" href="{{ url_for('resume_builder.download', resume_id=resume.id, fmt='pdf') }}">Download PDF</a><a class="btn btn-outline" href="{{ url_for('resume_builder.download', resume_id=resume.id, fmt='docx') }}">Download Word</a></div></div>
+<div class="resume-preview-wrap"><article class="resume-sheet layout-{{ template.layout }} template-{{ template.id }}">
+<header class="resume-header"><h1>{{ data.get('name','Your Name') }}</h1>{% if data.get('headline') %}<h2>{{ data.headline }}</h2>{% endif %}<p>{{ [data.get('email'),data.get('phone'),data.get('location'),data.get('website')]|select|join(' · ') }}</p></header>
+{% if data.get('summary') %}<section><h3>Professional Summary</h3><p>{{ data.summary }}</p></section>{% endif %}
+{% if data.get('experiences') %}<section><h3>Experience</h3>{% for e in data.experiences %}<div class="resume-entry"><div class="resume-entry-head"><b>{{ e.get('role','') }}</b><span>{{ e.get('dates','') }}</span></div><p class="resume-sub">{{ e.get('company','') }}{% if e.get('location') %} · {{ e.location }}{% endif %}</p><p>{{ e.get('details','') }}</p></div>{% endfor %}</section>{% endif %}
+{% if data.get('skills') %}<section><h3>Skills</h3><p>{{ data.skills|join(' · ') }}</p></section>{% endif %}
+{% if data.get('education') %}<section><h3>Education</h3>{% for e in data.education %}<p>{{ e }}</p>{% endfor %}</section>{% endif %}
+{% if data.get('projects') %}<section><h3>Projects</h3>{% for p in data.projects %}<div class="resume-entry"><b>{{ p.get('name','') }}</b> {% if p.get('link') %}<span>{{ p.link }}</span>{% endif %}<p>{{ p.get('details','') }}</p></div>{% endfor %}</section>{% endif %}
+{% if data.get('certifications') %}<section><h3>Certifications</h3>{% for c in data.certifications %}<p>{{ c }}</p>{% endfor %}</section>{% endif %}
+</article></div>
+<form method="post" action="{{ url_for('resume_builder.delete', resume_id=resume.id) }}" onsubmit="return confirm('Delete this resume permanently?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost danger-text" type="submit">Delete this resume</button></form>
+{% endblock %}

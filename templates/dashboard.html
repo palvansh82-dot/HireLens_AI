@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block back %}{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Hi {{ current_user.first_name }}, here's your overview</h1>
+    <p class="muted">
+      {% if current_user.role == 'admin' %}Platform-wide totals. Individual users' resumes and analyses stay private.
+      {% elif current_user.role == 'recruiter' %}Your candidates and screening activity.
+      {% else %}Your resumes, scores and recent activity.{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    {% for a in quick_actions %}
+    <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline' }}" href="{{ url_for(a.endpoint) }}">{{ icon(a.icon, 16) }}<span>{{ a.label }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="stats" aria-label="Key numbers">
+  {% for s in stats %}
+  <article class="card stat" style="--i: {{ loop.index0 }}">
+    <div class="stat-top">
+      <span class="stat-icon">{{ icon(s.icon, 18) }}</span>
+      {% if s.ring and s.value is not none %}
+      <svg class="mini-ring" viewBox="0 0 36 36" width="40" height="40" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" pathLength="100" style="--v: {{ s.value }}"/></svg>
+      {% endif %}
+    </div>
+    <p class="stat-label">{{ s.label }}</p>
+    {% if s.value is none %}
+      <p class="stat-value is-empty">No data yet</p>
+    {% else %}
+      <p class="stat-value"><span data-count="{{ s.value }}" data-decimals="{{ s.decimals }}">{{ '%.*f'|format(s.decimals, s.value) }}</span>{% if s.suffix %}<small>{{ s.suffix }}</small>{% endif %}</p>
+    {% endif %}
+    {% if s.hint %}<p class="stat-hint">{{ s.hint }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section class="grid-2-1">
+  <article class="card">
+    <header class="card-head"><div><h2>{{ primary.title }}</h2><p class="muted">{{ primary.subtitle }}</p></div></header>
+    {% if primary['values'] %}
+      <div class="chart-box"><canvas id="primaryChart" aria-label="{{ primary.title }}" role="img"></canvas></div>
+    {% else %}
+      <div class="empty"><p><strong>No scored analyses yet</strong></p><p class="muted">Charts fill in as you analyze resumes.</p></div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <header class="card-head"><div><h2>Score distribution</h2><p class="muted">{{ distribution.total }} scored {{ 'analysis' if distribution.total == 1 else 'analyses' }}</p></div></header>
+    {% if distribution.total %}
+      <div class="chart-box"><canvas id="distChart" aria-label="Score distribution" role="img"></canvas></div>
+    {% else %}
+      <div class="empty"><p><strong>Nothing to chart yet</strong></p><p class="muted">Scores are grouped into four bands here.</p></div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="grid-2">
+  {% if current_user.role == 'admin' %}
+  <article class="card">
+    <header class="card-head"><h2>Newest accounts</h2></header>
+    <ul class="rows">
+      {% for u in newest_users %}
+      <li><span class="avatar sm">{{ u.initials }}</span><div class="grow"><strong>{{ u.name }}</strong><small>{{ u.email }}</small></div><span class="badge role-{{ u.role }}">{{ u.role_label }}</span></li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% else %}
+  <article class="card">
+    <header class="card-head"><h2>Recent analyses</h2>{% if endpoint_exists('analyzer.history') %}<a class="btn btn-ghost btn-sm" href="{{ url_for('analyzer.history') }}">View all saved</a>{% endif %}</header>
+    {% if recent_analyses %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Resume</th><th>ATS</th><th>Match</th><th>When</th></tr></thead>
+      <tbody>
+      {% for a in recent_analyses %}
+        <tr>
+          <td>{% if endpoint_exists('analyzer.view') %}<a href="{{ url_for('analyzer.view', analysis_id=a.id) }}">{{ a.resume.title }}</a><small class="muted block">{{ a.target_role or 'General review' }}</small>{% else %}{{ a.target_role or 'General review' }}{% endif %}</td>
+          <td>{{ '%.0f'|format(a.ats_score) if a.ats_score is not none else '–' }}</td>
+          <td>{{ '%.0f%%'|format(a.match_score) if a.match_score is not none else '–' }}</td>
+          <td class="muted">{{ a.created_at|timeago }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      <div class="empty"><p><strong>No analyses yet</strong></p><p class="muted">Your analyzed resumes will be listed here.</p></div>
+    {% endif %}
+  </article>
+  {% endif %}
+
+  <article class="card">
+    <header class="card-head"><h2>Recent activity</h2></header>
+    {% if activity %}
+    <ol class="timeline">
+      {% for log in activity %}
+      <li><span class="dot"></span><div><p>{% if current_user.role == 'admin' and log.user %}<strong>{{ log.user.name }}</strong> · {% endif %}{{ log.description }}</p><small class="muted">{{ log.created_at|timeago }}</small></div></li>
+      {% endfor %}
+    </ol>
+    {% else %}
+      <div class="empty"><p><strong>No activity yet</strong></p></div>
+    {% endif %}
+  </article>
+</section>
+
+<p class="footnote">ATS scores in HireLens are estimated compatibility scores. They are not the exact score used by any particular applicant tracking system.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script id="chart-data" type="application/json">{{ {'primary': primary, 'distribution': distribution}|tojson }}</script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  var data = JSON.parse(document.getElementById('chart-data').textContent);
+  var css = getComputedStyle(document.documentElement);
+  var blue = css.getPropertyValue('--blue').trim(), purple = css.getPropertyValue('--purple').trim();
+  var grid = '#E9ECF5', tick = '#7A84A3';
+  Chart.defaults.font.family = css.getPropertyValue('--font').trim();
+  Chart.defaults.color = tick;
+  var anim = HL.reduce ? false : { duration: 900, easing: 'easeOutQuart' };
+
+  var p = data.primary, el = document.getElementById('primaryChart');
+  if (el && p.values.length) {
+    var ctx = el.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 260);
+    g.addColorStop(0, 'rgba(47,92,248,.22)'); g.addColorStop(1, 'rgba(47,92,248,0)');
+    new Chart(el, {
+      type: p.kind === 'trend' ? 'line' : 'bar',
+      data: { labels: p.labels, datasets: [{
+        data: p.values, borderColor: blue, backgroundColor: p.kind === 'trend' ? g : blue,
+        fill: p.kind === 'trend', tension: .35, borderWidth: 2.5, borderRadius: 6,
+        pointBackgroundColor: '#fff', pointBorderColor: blue, pointBorderWidth: 2, pointRadius: 4
+      }]},
+      options: { responsive: true, maintainAspectRatio: false, animation: anim,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: p.kind === 'trend' ? 100 : undefined, ticks: { precision: 0 }, grid: { color: grid } },
+                  x: { grid: { display: false } } } }
+    });
+  }
+  var d = data.distribution, el2 = document.getElementById('distChart');
+  if (el2 && d.total) {
+    new Chart(el2, {
+      type: 'bar',
+      data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: ['#C9D3F7', '#9DB1F6', purple, blue], borderRadius: 8 }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: anim,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid } }, x: { grid: { display: false } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

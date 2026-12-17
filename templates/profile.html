@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, field_error %}
+{% block title %}Profile{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+<section class="page-head"><div><h1>Your profile</h1><p class="muted">Account type: <strong>{{ current_user.role_label }}</strong>. Contact an administrator to change it.</p></div></section>
+<div class="grid-2">
+  <article class="card">
+    <header class="card-head"><h2>Personal details</h2></header>
+    <form method="post" action="{{ url_for('profile.update') }}" data-loading novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field {% if profile_errors.name %}has-error{% endif %}">
+        <label for="name">Full name</label>
+        <input id="name" name="name" value="{{ data.name }}" required>
+        {{ field_error(profile_errors, 'name') }}
+      </div>
+      <div class="field {% if profile_errors.email %}has-error{% endif %}">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ data.email }}" required>
+        {{ field_error(profile_errors, 'email') }}
+      </div>
+      <button class="btn btn-primary" type="submit"><span class="btn-label">Save changes</span><span class="spinner" aria-hidden="true"></span></button>
+    </form>
+  </article>
+  <article class="card">
+    <header class="card-head"><h2>Change password</h2></header>
+    <form method="post" action="{{ url_for('profile.password') }}" data-loading novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field {% if password_errors.current_password %}has-error{% endif %}">
+        <label for="current_password">Current password</label>
+        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+        {{ field_error(password_errors, 'current_password') }}
+      </div>
+      <div class="field {% if password_errors.new_password %}has-error{% endif %}">
+        <label for="new_password">New password</label>
+        <div class="input-wrap">
+          <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+          <button type="button" class="input-btn" data-toggle-password="new_password" aria-label="Show password">{{ icon('eye', 18) }}</button>
+        </div>
+        <div class="meter" data-strength-for="new_password"><i></i><i></i><i></i><i></i></div>
+        {{ field_error(password_errors, 'new_password') }}
+      </div>
+      <div class="field {% if password_errors.confirm_new_password %}has-error{% endif %}">
+        <label for="confirm_new_password">Confirm new password</label>
+        <input id="confirm_new_password" name="confirm_new_password" type="password" autocomplete="new-password" required>
+        {{ field_error(password_errors, 'confirm_new_password') }}
+      </div>
+      <button class="btn btn-outline" type="submit"><span class="btn-label">Update password</span><span class="spinner" aria-hidden="true"></span></button>
+    </form>
+  </article>
+</div>
+{% endblock %}

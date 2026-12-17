@@ -1,0 +1,61 @@
+{% from '_macros.html' import icon, logo %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%232F5CF8' stroke-width='3.2'/%3E%3Cline x1='21' y1='21' x2='28' y2='28' stroke='%23FFCD7D' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">{{ logo(30) }}<span>HireLens <b>AI</b></span></a>
+    <nav class="nav">
+      {% for title, items in nav_sections %}
+      <div class="nav-group">
+        <p class="nav-title">{{ title }}</p>
+        {% for item in items %}
+        <a class="nav-link {% if request.endpoint == item.endpoint %}active{% endif %}" href="{{ url_for(item.endpoint) }}">{{ icon(item.icon, 18) }}<span>{{ item.label }}</span></a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <a class="user-chip" href="{{ url_for('profile.index') }}" title="Your profile">
+        <span class="avatar">{{ current_user.initials }}</span>
+        <span class="user-meta"><strong>{{ current_user.name }}</strong><small>{{ current_user.role_label }}</small></span>
+      </a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out">{{ icon('log-out', 18) }}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="scrim" data-sidebar-close></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-sidebar-open aria-label="Open menu">{{ icon('menu', 20) }}</button>
+      {% block back %}<a class="btn btn-outline btn-sm back-link" href="{{ url_for('dashboard.index') }}">{{ icon('arrow-left', 16) }}<span>Back to dashboard</span></a>{% endblock %}
+      <div class="topbar-title">{% block heading %}{% endblock %}</div>
+      <span class="badge badge-role role-{{ current_user.role }}">{{ current_user.role_label }}</span>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast toast-{{ category }}" role="status">
+      <span class="toast-icon">{{ icon({'success':'check-circle','error':'alert-circle'}.get(category,'info'), 18) }}</span>
+      <p>{{ message }}</p>
+      <button type="button" class="toast-close" aria-label="Dismiss">{{ icon('x', 14) }}</button>
+    </div>
+    {% endfor %}
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

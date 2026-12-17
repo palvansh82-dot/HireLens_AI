@@ -1,0 +1,56 @@
+{% from '_macros.html' import icon, logo %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Sign in{% endblock %} · {{ app_name }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%232F5CF8' stroke-width='3.2'/%3E%3Cline x1='21' y1='21' x2='28' y2='28' stroke='%23FFCD7D' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+  <section class="auth-art" aria-hidden="true">
+    <div class="auth-art-inner">
+      <a class="brand brand-light" href="{{ url_for('auth.home') }}">{{ logo(32) }}<span>HireLens <b>AI</b></span></a>
+      <div class="scene">
+        <div class="paper">
+          <div class="paper-head"><i class="ph-avatar"></i><div><i class="bar w60"></i><i class="bar w35 soft"></i></div></div>
+          <i class="bar w90 soft"></i>
+          <i class="bar w75 hit" style="--i:1"></i>
+          <i class="bar w85 soft"></i>
+          <i class="bar w55 hit" style="--i:2"></i>
+          <i class="bar w80 soft"></i>
+          <i class="bar w65 hit" style="--i:3"></i>
+          <i class="bar w70 soft"></i>
+          <i class="bar w45 hit" style="--i:4"></i>
+          <i class="bar w85 soft"></i>
+          <i class="scanline"></i>
+        </div>
+        <div class="score-card">
+          <svg viewBox="0 0 44 44" width="52" height="52"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg" pathLength="100"/></svg>
+          <div><strong>Estimated match</strong><small>Keyword and layout check</small></div>
+        </div>
+      </div>
+      <h2>{{ tagline }}</h2>
+      <p>Build, analyze and tailor resumes — or screen candidates — with clear, explainable results.</p>
+    </div>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      <div class="auth-mobile-brand">{{ logo(28) }}<span>HireLens <b>AI</b></span></div>
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast toast-{{ category }}" role="status">
+      <span class="toast-icon">{{ icon({'success':'check-circle','error':'alert-circle'}.get(category,'info'), 18) }}</span>
+      <p>{{ message }}</p>
+      <button type="button" class="toast-close" aria-label="Dismiss">{{ icon('x', 14) }}</button>
+    </div>
+    {% endfor %}
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

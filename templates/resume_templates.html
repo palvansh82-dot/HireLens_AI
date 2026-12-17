@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Resume templates{% endblock %}
+{% block heading %}Resume templates{% endblock %}
+{% block content %}
+<section class="builder-hero">
+  <div><span class="eyebrow">HIRELENS AI RESUME STUDIO</span><h1>Find a template that feels like you.</h1>
+  <p>Explore clean, professional layouts. Choose a design, add your experience and build a resume you can edit and download.</p></div>
+  <div class="hero-actions"><a class="btn btn-outline" href="{{ url_for('resume_builder.import_resume') }}">Import your resume</a><a class="btn btn-primary btn-lg" href="{{ url_for('resume_builder.new') }}">Create my resume</a></div>
+</section>
+<form class="template-filters" method="get" action="{{ url_for('resume_builder.index') }}">
+  <label class="search-field"><span>Search templates</span><input type="search" name="q" value="{{ filters.q }}" placeholder="Try modern, technical, graduate…"></label>
+  <label>Style<select name="category"><option>All</option>{% for x in ['Modern','Classic','Minimal','Creative'] %}<option {% if filters.category==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Experience<select name="level"><option>All</option>{% for x in ['Student','Entry level','Experienced','All levels'] %}<option {% if filters.level==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Industry<select name="industry"><option>All</option>{% for x in ['All industries','Technology','Business','Design','Education','Healthcare','Marketing'] %}<option {% if filters.industry==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Layout<select name="layout"><option>All</option><option value="single" {% if filters.layout=='single' %}selected{% endif %}>One column</option><option value="two" {% if filters.layout=='two' %}selected{% endif %}>Two column</option></select></label>
+  <button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-outline" href="{{ url_for('resume_builder.index') }}">Reset</a>
+</form>
+<div class="section-heading"><div><h2>Resume templates <span class="count-pill">{{ templates|length }}</span></h2><p>Original HireLens layouts, designed for clarity and recruiter-friendly reading.</p></div></div>
+{% if templates %}
+<div class="template-grid">
+{% for t in templates %}
+<article class="template-card">
+  <a class="template-art template-art-{{ t.id }}" href="{{ url_for('resume_builder.template_preview', template_id=t.id) }}" aria-label="Use {{ t.name }}">
+    <div class="paper-mini" style="--template-accent:{{ t.color }}">
+      <div class="paper-head"><b>{{ current_user.name or 'YOUR NAME' }}</b><i>{{ t.name }}</i></div>
+      <div class="paper-rule"></div><small>PROFILE</small><span class="paper-line w95"></span><span class="paper-line w85"></span>
+      <small>EXPERIENCE</small><span class="paper-line w90"></span><span class="paper-line w75"></span><span class="paper-line w88"></span>
+      <small>EDUCATION & SKILLS</small><span class="paper-line w80"></span><span class="paper-line w65"></span>
+    </div>
+    <span class="template-preview-label">Preview layout</span>
+  </a>
+  <div class="template-info"><div><h3>{{ t.name }}</h3><p>{{ t.description }}</p><div class="template-tags"><span>{{ t.category }}</span><span>{{ t.layout|title }} column</span>{% if t.popular %}<span class="popular-tag">Popular</span>{% endif %}</div></div>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('resume_builder.new', template=t.id) }}">Use template</a></div>
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="empty-state"><h3>No templates match those filters</h3><p>Try clearing one or more filters.</p><a class="btn btn-outline" href="{{ url_for('resume_builder.index') }}">Clear filters</a></div>{% endif %}
+{% if resumes %}
+<section class="saved-resumes"><div class="section-heading"><div><h2>Continue editing</h2><p>Your recently saved resumes.</p></div></div><div class="saved-resume-list">{% for r in resumes %}<a href="{{ url_for('resume_builder.preview', resume_id=r.id) }}"><span class="saved-file">CV</span><span><b>{{ r.title }}</b><small>Updated {{ r.updated_at|timeago }}</small></span><span class="saved-open">Open →</span></a>{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

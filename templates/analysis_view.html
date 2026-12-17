@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% set pd = resume.parsed_data or {} %}
+{% set sc = result.get('scores', {}) %}
+{% set jd = result.get('jd') %}
+{% block title %}{{ resume.title }}{% endblock %}
+{% block heading %}Analysis{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <a class="crumb" href="{{ url_for('analyzer.history') }}">{{ icon('arrow-left', 14) }} Saved resumes</a>
+    <h1>{{ resume.title }}</h1>
+    <p class="muted">{{ a.target_role or 'General review' }} · analyzed {{ a.created_at|timeago }} · {{ resume.original_filename }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="{{ url_for('analyzer.download', analysis_id=a.id) }}">{{ icon('download', 16) }}<span>Download original</span></a>
+    <form method="post" action="{{ url_for('analyzer.delete', analysis_id=a.id) }}" data-confirm="Delete this resume and all of its analyses? This can't be undone.">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-outline btn-danger" type="submit">{{ icon('trash', 16) }}<span>Delete</span></button>
+    </form>
+  </div>
+</section>
+
+<div class="viewer-grid">
+  <!-- Left: the original document -->
+  <section class="card viewer" data-viewer data-type="{{ resume.file_type }}"
+           data-src="{{ url_for('analyzer.file' if resume.file_type == 'pdf' else 'analyzer.preview', analysis_id=a.id) }}">
+    <header class="viewer-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" role="tab" data-tab="doc">Original resume</button>
+        <button class="tab" type="button" role="tab" data-tab="text">Extracted text</button>
+      </div>
+      <div class="zoom" data-zoom-controls>
+        <button class="icon-btn" type="button" data-zoom="-10" aria-label="Zoom out">{{ icon('zoom-out', 18) }}</button>
+        <span data-zoom-label>100%</span>
+        <button class="icon-btn" type="button" data-zoom="10" aria-label="Zoom in">{{ icon('zoom-in', 18) }}</button>
+      </div>
+    </header>
+    <div class="viewer-pane" data-pane="doc">
+      <iframe title="Original resume: {{ resume.original_filename }}" data-frame src="{{ url_for('analyzer.file' if resume.file_type == 'pdf' else 'analyzer.preview', analysis_id=a.id) }}"></iframe>
+    </div>
+    <div class="viewer-pane text-pane" data-pane="text" hidden>
+      <p class="hint">This is the text our parser read from your file. If it looks scrambled, ATS software may read it that way too.</p>
+      <pre>{{ resume.extracted_text }}</pre>
+    </div>
+  </section>
+
+  <!-- Right: profile + analysis -->
+  <div class="side">
+    <article class="card">
+      <header class="card-head"><h2>Candidate profile</h2></header>
+      <dl class="profile">
+        <div><dt>Name</dt><dd>{% if pd.get('name') %}{{ pd.name }} <span class="badge {{ 'ok' if pd.get('name_confidence') == 'high' else 'warn' }}">{{ pd.get('name_confidence') }} confidence</span>{% else %}<span class="muted">Not found</span>{% endif %}</dd></div>
+        <div><dt>Email</dt><dd>{{ pd.get('email') or '—' }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ pd.get('phone') or '—' }}</dd></div>
+        {% if pd.get('links') %}<div><dt>Links</dt><dd>{{ pd.links|join(', ') }}</dd></div>{% endif %}
+        <div><dt>Document</dt><dd>{{ resume.file_type|upper }} · {{ pd.get('word_count', 0) }} words{% if pd.get('pages') %} · {{ pd.pages }} page{{ 's' if pd.pages != 1 }}{% endif %}</dd></div>
+      </dl>
+      {% if not pd.get('name') %}<p class="notice warn">We couldn't confidently find a name at the top of this document, so none is shown rather than a guess.</p>{% endif %}
+    </article>
+
+    <article class="card">
+      <header class="card-head"><div><h2>ATS compatibility (estimated)</h2></div></header>
+      <div class="score-row">
+        <div class="big-ring" style="--v: {{ sc.get('ats', 0) }}">
+          <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" pathLength="100"/></svg>
+          <div><strong data-count="{{ sc.get('ats', 0) }}" data-decimals="0">{{ '%.0f'|format(sc.get('ats', 0)) }}</strong><small>{{ sc.get('ats_label') }}</small></div>
+        </div>
+        <div class="bars">
+          {% for c in result.get('categories', []) %}
+          {% set pct = (100 * c.score / c.max)|round|int %}
+          <div class="bar-row"><span>{{ c.label }}</span><div class="track"><i style="--w: {{ pct }}%"></i></div><b>{{ c.score }}/{{ c.max }}</b></div>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="notice">{{ result.get('disclaimer') }}</p>
+    </article>
+
+    {% if jd %}
+    <article class="card">
+      <header class="card-head"><h2>Job match{% if jd.target_role %}: {{ jd.target_role }}{% endif %}</h2></header>
+      <div class="match-top">
+        <div class="meter-box"><span class="muted">Job match</span><strong>{{ '%.0f%%'|format(sc.match) if sc.get('match') is not none else '—' }}</strong></div>
+        <div class="meter-box"><span class="muted">Skill match</span><strong>{{ '%.0f%%'|format(sc.skill_match) if sc.get('skill_match') is not none else '—' }}</strong></div>
+        {% if jd.required_skills %}<div class="donut-box"><canvas id="skillChart" aria-label="Matched versus missing skills" role="img"></canvas></div>{% endif %}
+      </div>
+      {% if jd.required_skills %}
+      <h3 class="sub">Matched skills</h3>
+      <div class="chips">{% for s in jd.matched %}<span class="chip ok">{{ s }}</span>{% else %}<span class="muted">None of the required skills were found.</span>{% endfor %}</div>
+      <h3 class="sub">Missing skills</h3>
+      <div class="chips">{% for s in jd.missing %}<span class="chip miss">{{ s }}</span>{% else %}<span class="muted">Nothing missing. All detected required skills are on your resume.</span>{% endfor %}</div>
+      {% else %}<p class="notice">We couldn't recognise specific skills in that job description, so the match uses general keywords only.</p>{% endif %}
+      {% if jd.keyword_gaps %}<h3 class="sub">Other job keywords not on your resume</h3><div class="chips">{% for k in jd.keyword_gaps %}<span class="chip">{{ k }}</span>{% endfor %}</div>{% endif %}
+      <h3 class="sub">Relevance (estimated)</h3>
+      <ul class="plain">
+        <li><strong>Experience:</strong> {% if jd.experience_relevance.score is not none %}{{ jd.experience_relevance.score }}%. {% endif %}{{ jd.experience_relevance.note }}</li>
+        <li><strong>Education:</strong> {{ jd.education_relevance.label }}. {{ jd.education_relevance.note }}</li>
+      </ul>
+    </article>
+    {% endif %}
+
+    <article class="card">
+      <header class="card-head"><h2>Skills found on your resume</h2></header>
+      <div class="chips">{% for s in result.get('skills_found', []) %}<span class="chip">{{ s }}</span>{% else %}<span class="muted">No recognised technical skills.</span>{% endfor %}</div>
+      {% if result.get('soft_skills_found') %}<h3 class="sub">Soft skills</h3><div class="chips">{% for s in result.soft_skills_found %}<span class="chip soft">{{ s }}</span>{% endfor %}</div>{% endif %}
+    </article>
+
+    <article class="card">
+      <header class="card-head"><h2>Feedback</h2></header>
+      {% for title, key, cls in [('Strengths','strengths','good'),('Weaknesses','weaknesses','bad'),('Formatting recommendations','formatting','fmt'),('Keyword recommendations','keywords','kw'),('Improvement suggestions','suggestions','sug')] %}
+        {% if result.get(key) %}
+        <h3 class="sub">{{ title }}</h3>
+        <ul class="fb {{ cls }}">{% for item in result[key] %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+      {% endfor %}
+    </article>
+
+    <article class="card">
+      <header class="card-head"><h2>Match against a job</h2></header>
+      <form method="post" action="{{ url_for('analyzer.reanalyze', analysis_id=a.id) }}" data-loading>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field"><label for="ra_role">Job role</label><input id="ra_role" name="target_role" maxlength="200" placeholder="e.g. Data Analyst"></div>
+        <div class="field"><label for="ra_jd">Job description</label><textarea id="ra_jd" name="job_description" rows="5" maxlength="20000" required placeholder="Paste a job posting"></textarea></div>
+        <button class="btn btn-primary btn-sm" type="submit"><span class="btn-label">Run new analysis</span><span class="spinner" aria-hidden="true"></span></button>
+      </form>
+    </article>
+
+    {% if siblings|length > 1 %}
+    <article class="card">
+      <header class="card-head"><h2>Analyses of this resume</h2></header>
+      <ul class="rows">
+        {% for s in siblings %}
+        <li><div class="grow"><a href="{{ url_for('analyzer.view', analysis_id=s.id) }}">{{ s.target_role or 'General review' }}</a><small>{{ s.created_at|timeago }}{% if s.id == a.id %} · viewing{% endif %}</small></div>
+          <span class="muted">{{ '%.0f'|format(s.ats_score) }} ATS{% if s.match_score is not none %} · {{ '%.0f'|format(s.match_score) }}% match{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>
+{% if jd and jd.required_skills %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>
+(function () {
+  var el = document.getElementById('skillChart'); if (!el || !window.Chart) return;
+  new Chart(el, { type: 'doughnut',
+    data: { labels: ['Matched', 'Missing'], datasets: [{ data: [{{ jd.matched|length }}, {{ jd.missing|length }}], backgroundColor: ['#12A36B', '#E7B3B8'], borderWidth: 0 }] },
+    options: { cutout: '68%', animation: HL.reduce ? false : { duration: 900 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } });
+})();
+</script>
+{% endif %}
+{% endblock %}

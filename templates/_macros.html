@@ -1,0 +1,16 @@
+{% macro icon(name, size=18) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[name]|safe }}</svg>
+{%- endmacro %}
+
+{% macro logo(size=30) -%}
+<svg class="logo-mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" aria-hidden="true">
+  <defs><linearGradient id="lg{{ size }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F5CF8"/><stop offset="1" stop-color="#7A4DF0"/></linearGradient></defs>
+  <circle cx="14" cy="14" r="9" fill="none" stroke="url(#lg{{ size }})" stroke-width="3.2"/>
+  <line x1="21" y1="21" x2="28" y2="28" stroke="url(#lg{{ size }})" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="14" cy="14" r="3" fill="url(#lg{{ size }})"/>
+</svg>
+{%- endmacro %}
+
+{% macro field_error(errors, key) -%}
+{% if errors and errors.get(key) %}<p class="field-error" role="alert">{{ errors[key] }}</p>{% endif %}
+{%- endmacro %}

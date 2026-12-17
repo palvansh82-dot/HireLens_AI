@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Saved resumes{% endblock %}
+{% block heading %}Saved resumes{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div><h1>Saved resumes</h1><p class="muted">{{ total_all }} saved {{ 'analysis' if total_all == 1 else 'analyses' }}. Open one to see the original file next to its results.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('analyzer.index') }}">{{ icon('upload', 16) }}<span>Analyze a resume</span></a>
+</section>
+
+{% if total_all %}
+<form class="filters card" method="get" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name, file or job role" aria-label="Search saved resumes">
+  <select name="type" aria-label="File type">
+    <option value="">All files</option>
+    <option value="pdf" {{ 'selected' if ftype == 'pdf' }}>PDF</option>
+    <option value="docx" {{ 'selected' if ftype == 'docx' }}>DOCX</option>
+  </select>
+  <button class="btn btn-primary btn-sm" type="submit">Search</button>
+  {% if q or ftype %}<a class="btn btn-ghost btn-sm" href="{{ url_for('analyzer.history') }}">Clear</a>{% endif %}
+</form>
+{% endif %}
+
+{% if pagination.items %}
+<section class="saved-grid">
+  {% for a in pagination.items %}
+  <article class="card saved-card">
+    <div class="saved-top">
+      <span class="file-badge {{ a.resume.file_type }}">{{ a.resume.file_type|upper }}</span>
+      {% if a.ats_score is not none %}<span class="score-pill s-{{ 'hi' if a.ats_score >= 70 else 'mid' if a.ats_score >= 45 else 'lo' }}" title="Estimated ATS compatibility">{{ '%.0f'|format(a.ats_score) }}<small>/100</small></span>{% endif %}
+    </div>
+    <h2><a href="{{ url_for('analyzer.view', analysis_id=a.id) }}">{{ a.resume.title }}</a></h2>
+    <p class="muted saved-meta">{{ a.target_role or 'General review' }}{% if a.match_score is not none %} · {{ '%.0f'|format(a.match_score) }}% job match{% endif %}</p>
+    <p class="muted saved-meta">{{ a.resume.original_filename }}</p>
+    <p class="muted saved-meta">{{ a.created_at|timeago }}</p>
+    <div class="saved-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('analyzer.view', analysis_id=a.id) }}">{{ icon('eye', 15) }}<span>View</span></a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('analyzer.download', analysis_id=a.id) }}">{{ icon('download', 15) }}<span>Download</span></a>
+      <form method="post" action="{{ url_for('analyzer.delete', analysis_id=a.id) }}" data-confirm="Delete this resume and all of its analyses? This can't be undone.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="icon-btn danger" type="submit" title="Delete" aria-label="Delete {{ a.resume.title }}">{{ icon('trash', 17) }}</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% if pagination.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if pagination.has_prev %}<a class="btn btn-outline btn-sm" href="{{ url_for('analyzer.history', page=pagination.prev_num, q=q, type=ftype) }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="btn btn-outline btn-sm" href="{{ url_for('analyzer.history', page=pagination.next_num, q=q, type=ftype) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% elif total_all %}
+<div class="card empty"><p><strong>No saved resumes match your search</strong></p><p class="muted">Try a different word, or clear the filters.</p><div><a class="btn btn-outline" href="{{ url_for('analyzer.history') }}">Clear filters</a></div></div>
+{% else %}
+<div class="card empty empty-cta">
+  <span class="dz-icon">{{ icon('folder', 28) }}</span>
+  <p><strong>Nothing saved yet</strong></p>
+  <p class="muted">Analyze a resume and it will be saved here, with the original file, so you can come back to it.</p>
+  <div><a class="btn btn-primary" href="{{ url_for('analyzer.index') }}">Analyze your first resume</a></div>
+</div>
+{% endif %}
+{% endblock %}

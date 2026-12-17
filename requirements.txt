@@ -1,0 +1,12 @@
+Flask>=3.0,<4
+Flask-Login>=0.6.3,<1
+Flask-SQLAlchemy>=3.1,<4
+# 2.1 hard-requires compiled C extensions, which some Windows application-control
+# policies block. 2.0 falls back to pure Python when a .pyd cannot load.
+SQLAlchemy>=2.0,<2.1
+python-dotenv>=1.0,<2
+PyMuPDF>=1.24.3
+python-docx>=1.1.2,<2
+mammoth>=1.8,<2
+reportlab>=4.2,<5
+google-genai>=1.0,<2
